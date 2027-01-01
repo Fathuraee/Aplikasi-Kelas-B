@@ -94,3 +94,33 @@ body:has(#kelas:not([hidden])) {
   & .aksi { flex-wrap:wrap; }
   & .aksi select { width:auto; max-width:100%; height:34px; padding:0 8px; border-radius:10px; }
 }
+
+/* ===== Tampilan padat untuk HP ===== */
+body:has(#kelas:not([hidden])) {
+  @media (max-width:600px) {
+    padding:10px 8px; font-size:14px;
+    & .panel { border-width:2px; border-radius:14px; box-shadow:3px 4px 0 #1a1a1a; }
+    & .atas { padding:10px 12px; gap:10px; }
+    & .merek { font-size:1rem; padding:4px 10px; }
+    & .bulat { width:34px; height:34px; }
+    /* tab jadi satu baris yang bisa digeser */
+    & nav { width:100%; flex-wrap:nowrap; overflow-x:auto; gap:8px; padding:2px 4px 6px 1px; scrollbar-width:none; }
+    & button { height:34px; padding:0 12px; font-size:.85rem; flex:none; box-shadow:2px 3px 0 #1a1a1a; }
+    & #keluar { box-shadow:none; padding:0; }
+    & .kepala { margin:12px 0; gap:10px; }
+    & .judul { padding:12px 14px; gap:8px; }
+    & h2 { font-size:1.3rem; width:100%; }
+    & .profil { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding:10px 14px; font-size:.95rem; }
+    & .profil .lencana { margin:0; }
+    & .isian { padding:10px; border-width:2px; min-height:200px; }
+    & .alat { gap:10px; margin-bottom:14px; }
+    & input:not([type=checkbox]), & select { height:44px; }
+    & form.panel { padding:14px; margin-bottom:14px; }
+    & ul#listPos, & ul#daftarLain { grid-template-columns:1fr !important; gap:12px !important; }
+    & li.panel { padding:12px; }
+    & .baris { gap:10px; & strong { font-size:1rem; } }
+    & .ikon2 { width:36px; height:36px; padding:6px; }
+    & li.kosong { margin:24px 0; padding:18px 22px; font-size:1rem; }
+    & #pesanChat { height:52vh; }
+  }
+}

@@ -117,6 +117,7 @@ async function simpan(e) {
     tipe: tab === 'materi' ? $('fTipe').value : null,
     terbit: !$('fDraft').checked
   };
+  if (!(await siapkanGambar(isian))) { $('simpan').disabled = false; return; }
   const tabel = sb.from('postingan');
   const { error } = sedangEdit ? await tabel.update(isian).eq('id', sedangEdit.id) : await tabel.insert(isian);
   $('simpan').disabled = false;
