@@ -124,3 +124,23 @@ body:has(#kelas:not([hidden])) {
     & #pesanChat { height:52vh; }
   }
 }
+
+/* ===== Perbaikan dari ulasan ===== */
+body:has(#kelas:not([hidden])) {
+  & button.hapus { background:#ffb4a8; }
+  & #chat .gelembung button.hapus { display:none; }
+  & #chat .gelembung.buka button.hapus { display:block; margin-top:6px; }
+  & .gelembung { -webkit-touch-callout:none; }
+  & #chat #pesanChat { height:calc(100dvh - 280px); min-height:200px; }
+  &:has([data-tab="chat"][aria-pressed="true"]) { & .kepala { display:none; } & #chat { margin-top:16px; } }
+  @media (pointer:coarse) { & .gelembung { user-select:none; } }
+  @media (max-width:600px) {
+    & .merek { display:none; }
+    & .atas .profil { display:block; flex:1; min-width:0; padding:0; background:none; border:0; box-shadow:none; animation:none; font-size:.9rem; }
+    & .atas .profil .lencana { display:inline-block; margin-left:6px; font-size:.7rem; }
+    & .akun { gap:8px; }
+    & nav { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; overflow:visible; padding:0 2px 3px 0; }
+    & nav button { min-width:0; height:32px; padding:0 2px; font-size:.72rem; }
+    & #chat #pesanChat { height:calc(100dvh - 310px); }
+  }
+}

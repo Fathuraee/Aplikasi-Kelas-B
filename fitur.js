@@ -12,7 +12,7 @@ lain.innerHTML = `
     <label for="jMulai">Jam mulai</label><input id="jMulai" type="time" required>
     <label for="jSelesai">Jam selesai</label><input id="jSelesai" type="time" required>
     <label for="jRuang">Ruangan / keterangan</label><input id="jRuang">
-    <button class="kuning">Tambah jadwal</button>
+    <button class="kuning">Simpan</button><button type="button" id="batalJadwal">Batal</button>
   </form>
   <form id="formPolling" class="panel">
     <label for="pTanya">Pertanyaan</label><input id="pTanya" required>
@@ -22,7 +22,7 @@ lain.innerHTML = `
   <form id="formMatkul" class="panel">
     <label for="mNama">Nama mata kuliah</label><input id="mNama" required>
     <label for="mPj">PJ Matkul (opsional)</label><select id="mPj"></select>
-    <button class="kuning">Tambah mata kuliah</button>
+    <button class="kuning">Simpan</button><button type="button" id="batalMatkul">Batal</button>
   </form>
   <ul id="daftarLain" style="list-style:none;padding:0;border:0;display:grid;gap:18px"></ul>`;
 document.querySelector('.isian').before(lain);
@@ -61,7 +61,8 @@ const isiDaftar = (isi, kosong) => $('daftarLain').replaceChildren(...(isi.lengt
 
 async function muatJadwal() {
   const milik = matkulSaya();
-  $('formJadwal').hidden = !milik.length;
+  bukaForm(false);
+  $('tambah').textContent = '+ Tambah jadwal';
   $('jMatkul').replaceChildren(...milik.map(m => new Option(m.nama, m.id)));
   const { data, error } = await sb.from('jadwal').select('*').order('hari').order('mulai');
   if (tab !== 'jadwal' || galat(error)) return;
@@ -147,7 +148,20 @@ const bagianGambar = document.createElement('div');
 bagianGambar.innerHTML = '<label for="fGambar">Gambar (opsional)</label><input id="fGambar" type="file" accept="image/jpeg,image/png,image/webp">';
 document.getElementById('fDraft').parentElement.before(bagianGambar);
 const formAsli = bukaForm;
-bukaForm = buka => { formAsli(buka); bagianGambar.hidden = tab !== 'pengumuman'; };
+bukaForm = buka => {
+  if (tab === 'jadwal' || tab === 'matkul') {
+    formAsli(false);
+    const form = $(tab === 'jadwal' ? 'formJadwal' : 'formMatkul');
+    const boleh = tab === 'jadwal' ? matkulSaya().length > 0 : diriku.pj_kelas;
+    form.reset();
+    form.hidden = !buka;
+    $('tambah').hidden = buka || !boleh;
+    return;
+  }
+  formAsli(buka);
+  bagianGambar.hidden = tab !== 'pengumuman';
+};
+document.getElementById('batalJadwal').onclick = () => bukaForm(false);
 
 // Perkecil gambar sebelum diunggah supaya hemat penyimpanan
 async function siapkanGambar(isian) {
@@ -229,7 +243,8 @@ async function muatMatkul() {
   if (tab !== 'matkul' || galat(m.error || a.error)) return;
   daftarMatkul = m.data;
   $('peranSaya').textContent = peran(diriku).join(', ') || 'Anggota';
-  $('formMatkul').hidden = !diriku.pj_kelas;
+  bukaForm(false);
+  $('tambah').textContent = '+ Tambah mata kuliah';
   $('mPj').replaceChildren(new Option('Belum ada PJ', ''), ...a.data.map(o => new Option(o.nama, o.nim)));
   isiDaftar(m.data.map(x => {
     const li = buat('li', '', 'panel');
@@ -271,3 +286,29 @@ document.getElementById('formMatkul').onsubmit = async e => {
   e.target.reset();
   muatMatkul();
 };
+
+document.getElementById('batalMatkul').onclick = () => bukaForm(false);
+
+// Di HP, nama dan jabatan pindah ke baris paling atas
+const layarHp = matchMedia('(max-width:600px)');
+const profil = document.querySelector('#kelas .profil');
+const tataProfil = () => layarHp.matches
+  ? document.querySelector('#kelas .merek').after(profil)
+  : document.querySelector('#kelas .kepala').append(profil);
+layarHp.onchange = tataProfil;
+tataProfil();
+
+// Tombol Hapus di chat muncul setelah pesan ditekan lama (atau klik kanan)
+const kotakChat = document.getElementById('pesanChat');
+let waktuTekan;
+const bukaMenu = g => g?.classList.add('buka');
+kotakChat.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.gelembung');
+  kotakChat.querySelectorAll('.buka').forEach(x => { if (x !== g) x.classList.remove('buka'); });
+  waktuTekan = setTimeout(() => bukaMenu(g), 500);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(n => kotakChat.addEventListener(n, () => clearTimeout(waktuTekan)));
+kotakChat.addEventListener('contextmenu', e => {
+  const g = e.target.closest('.gelembung');
+  if (g && diriku.pj_kelas) { e.preventDefault(); bukaMenu(g); }
+});

@@ -17,6 +17,7 @@ function buat(tag, teks, kelas) {
   const el = document.createElement(tag);
   if (teks) el.textContent = teks;
   if (kelas) el.className = kelas;
+  if (tag === 'button' && teks === 'Hapus') el.classList.add('hapus');
   return el;
 }
 function ikon(nama, kelas) {
@@ -206,8 +207,13 @@ function kartuOrang(o) {
   const nim = buat('small', o.nim);
   if (diriku.pj_kelas) {
     const kode = !o.user_id && daftarKode[o.nim];
-    nim.append(' (', kode ? buat('strong', kode) : o.user_id ? 'Sudah aktif' : 'Belum ada kode', ')');
-    if (kode) nim.querySelector('strong').style.userSelect = 'all';
+    let lihat;
+    if (kode) {
+      lihat = buat('strong', 'Lihat kode');
+      lihat.style.cssText = 'cursor:pointer;text-decoration:underline';
+      lihat.onclick = () => { lihat.textContent = kode; lihat.style.cssText = 'user-select:all'; };
+    }
+    nim.append(' (', kode ? lihat : o.user_id ? 'Sudah aktif' : 'Belum ada kode', ')');
   }
   nama.append(nim);
   const p = peran(o);
