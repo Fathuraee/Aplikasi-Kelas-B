@@ -144,3 +144,39 @@ body:has(#kelas:not([hidden])) {
     & #chat #pesanChat { height:calc(100dvh - 310px); }
   }
 }
+
+/* ===== Halaman profil ===== */
+#profilHalaman { max-width:640px; margin:0 auto; overflow:hidden; }
+#profilHalaman .sampul { height:130px; background:#a9d3ff; border-bottom:2.5px solid #1a1a1a; }
+#profilHalaman .isi-profil { padding:0 24px 24px; }
+#kelas #fotoBesar { width:110px; height:110px; margin-top:-55px; font-size:2rem; background-size:cover; background-position:center; color:#1a1a1a; }
+#profilHalaman .tombol-foto { display:inline-block; margin:12px 0 0; padding:6px 14px; border:2px solid; border-radius:10px; cursor:pointer; font-weight:600; }
+#profilHalaman h2 { margin-top:12px; }
+#profilHalaman h3 { margin:28px 0 12px; padding-top:18px; border-top:2px dashed #edc3ae; }
+#inisial, .atas .profil { cursor:pointer; }
+
+/* ===== Tema gelap ===== */
+html[data-tema="gelap"] body:has(#kelas:not([hidden])) {
+  color-scheme:dark; color:#eceae4;
+  background:radial-gradient(#2c363b 1.5px,transparent 1.6px) 0 0/22px 22px,#12181b;
+  & .panel { background:#1d262b; border-color:#d9d6cc; box-shadow:5px 6px 0 #000; }
+  & .atas { background:#182024; }
+  & .kepala .profil, & #profilHalaman .sampul { background:#24476b; }
+  & button { background:#2a353b; color:#eceae4; border-color:#d9d6cc; box-shadow:3px 4px 0 #000; }
+  & button[aria-pressed="true"], & .kuning, & #formPos button#simpan, & #formAnggota button:not([type]), & #formChat button { background:#ffce3a; color:#1a1a1a; }
+  & button.hapus { background:#8f3428; color:#fff; }
+  & #keluar { background:none; box-shadow:none; }
+  & input, & select, & textarea, & option { background:#1d262b; color:#eceae4; border-color:#d9d6cc; }
+  & label, & small { color:#c3ccd1; }
+  & a { color:#8cc4ff; }
+  & .isian { border-color:#5b473c; }
+  & .gelembung { background:#2a353b; border-color:#d9d6cc; }
+  & .gelembung.saya { background:#24476b; }
+  & li.kosong { background:#1d262b; border-color:#d9d6cc; }
+  & .lencana, & .bulat, & #info, & #ingat, & #listPos li button[style*="gradient"], & #daftarLain button[style*="gradient"] { color:#1a1a1a; }
+}
+html[data-tema="gelap"] body:has(#kelas:not([hidden])) {
+  & .merek, & .ikon2 { color:#1a1a1a; }
+  & #pesan { color:#ffb4ab; }
+  @media (max-width:600px) { & .atas .profil { background:none; border:0; box-shadow:none; } }
+}
