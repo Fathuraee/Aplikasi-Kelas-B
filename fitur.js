@@ -312,3 +312,80 @@ kotakChat.addEventListener('contextmenu', e => {
   const g = e.target.closest('.gelembung');
   if (g && diriku.pj_kelas) { e.preventDefault(); bukaMenu(g); }
 });
+
+// ===== Jam digital, tanggal, dan pengingat jadwal =====
+const kotakJam = document.createElement('div');
+kotakJam.id = 'jamKelas';
+kotakJam.className = 'panel';
+kotakJam.innerHTML = '<div><div id="jamAngka"></div><div id="jamTanggal"></div></div><div id="jamJadwal"></div>';
+document.querySelector('#kelas .atas').before(kotakJam);
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+  #jamKelas { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px; padding:14px 20px; margin-bottom:16px; }
+  #jamAngka { font-size:2.1rem; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }
+  #jamTanggal { font-size:.85rem; }
+  #jamJadwal { white-space:pre-line; text-align:right; font-weight:600; }
+  body:has([data-tab="chat"][aria-pressed="true"]) #jamKelas, body:has(#profilHalaman:not([hidden])) #jamKelas { display:none; }
+  @media (max-width:600px) {
+    #jamKelas { padding:10px 14px; margin-bottom:10px; }
+    #jamAngka { font-size:1.6rem; }
+    #jamJadwal { font-size:.8rem; max-width:55%; }
+  }
+</style>`);
+
+let jadwalJam = null, pewaktuJam;
+
+async function muatJadwalJam() {
+  const { data, error } = await sb.from('jadwal').select('hari, mulai, selesai, ruang, matkul(nama)');
+  if (!error) jadwalJam = data;
+}
+
+const kePukul = (dasar, jam) => {
+  const [h, m] = jam.split(':').map(Number);
+  const t = new Date(dasar);
+  t.setHours(h, m, 0, 0);
+  return t;
+};
+const sisaWaktu = ms => {
+  const menit = Math.ceil(ms / 60000);
+  return menit < 60 ? menit + ' menit lagi' : Math.floor(menit / 60) + ' jam ' + (menit % 60) + ' menit lagi';
+};
+
+// kelas yang sedang berlangsung, atau yang paling dekat dalam 7 hari ke depan
+function pengingatJadwal(kini) {
+  if (!jadwalJam) return 'Memuat jadwal...';
+  for (let maju = 0; maju <= 7; maju++) {
+    const tanggal = new Date(kini);
+    tanggal.setDate(kini.getDate() + maju);
+    const hari = tanggal.getDay() || 7;
+    const kelas = jadwalJam.filter(j => j.hari === hari)
+      .sort((a, b) => a.mulai.localeCompare(b.mulai))
+      .find(j => kePukul(tanggal, j.selesai) > kini);
+    if (!kelas) continue;
+    const mulai = kePukul(tanggal, kelas.mulai);
+    const nama = kelas.matkul?.nama || 'Kuliah';
+    const ruang = kelas.ruang ? ' · ' + kelas.ruang : '';
+    if (mulai <= kini) return '🟢 Sedang berlangsung: ' + nama + '\nsampai ' + kelas.selesai.slice(0, 5) + ruang;
+    const kapan = maju === 0 ? sisaWaktu(mulai - kini) : maju === 1 ? 'besok' : HARI[hari - 1];
+    return '⏰ ' + nama + '\n' + kelas.mulai.slice(0, 5) + ' (' + kapan + ')' + ruang;
+  }
+  return 'Belum ada jadwal kuliah';
+}
+
+function detakJam() {
+  const kini = new Date();
+  $('jamAngka').textContent = [kini.getHours(), kini.getMinutes(), kini.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+  $('jamTanggal').textContent = kini.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('jamJadwal').textContent = pengingatJadwal(kini);
+  // segarkan data jadwal sekali semenit
+  if (kini.getSeconds() === 0 && !$('kelas').hidden) muatJadwalJam();
+}
+
+const mulaiSebelumJam = mulaiPostingan;
+mulaiPostingan = (...data) => {
+  mulaiSebelumJam(...data);
+  muatJadwalJam();
+  detakJam();
+  clearInterval(pewaktuJam);
+  pewaktuJam = setInterval(detakJam, 1000);
+};
