@@ -133,3 +133,55 @@ if (window.Notification?.permission === 'default') {
 // Mulai mendengarkan begitu login, bukan hanya saat tab Chat dibuka
 const mulaiAsli = mulaiPostingan;
 mulaiPostingan = (...data) => { mulaiAsli(...data); tandaiDibaca(); dengarChat(); };
+
+// ===== Pop-up pengumuman, tugas, materi, dan polling baru =====
+let kanalPosting, sudahAda, popup, waktuPopup;
+const LABEL = { pengumuman: '📢 Pengumuman baru', tugas: '📝 Tugas baru', materi: '📚 Materi baru', polling: '📊 Polling baru' };
+
+async function dengarPosting() {
+  if (kanalPosting) return;
+  kanalPosting = sb.channel('posting-kelas');
+  const [p, v] = await Promise.all([
+    sb.from('postingan').select('id').eq('terbit', true),
+    sb.from('polling').select('id')
+  ]);
+  sudahAda = new Set([...(p.data || []).map(x => 'postingan' + x.id), ...(v.data || []).map(x => 'polling' + x.id)]);
+  kanalPosting
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'postingan' }, u => kabarBaru('postingan', u))
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'polling' }, u => kabarBaru('polling', u))
+    .subscribe();
+}
+
+function kabarBaru(tabel, u) {
+  const x = u.new;
+  if (u.eventType === 'DELETE' || (tabel === 'postingan' && !x.terbit)) return;
+  if (sudahAda.has(tabel + x.id)) return;   // editan lama, bukan postingan baru
+  sudahAda.add(tabel + x.id);
+  if (x.dibuat_oleh === diriku.nim || $('kelas').hidden) return;
+
+  const jenis = tabel === 'polling' ? 'polling' : x.jenis;
+  const tujuan = tabel === 'polling' ? 'pengumuman' : x.jenis;
+  const judul = x.judul || x.pertanyaan;
+  if (tab === tujuan) muat();
+  if (jenis === 'tugas') ingatkan();
+
+  if (!popup) {
+    popup = buat('button');
+    popup.type = 'button';
+    popup.style.cssText = 'position:fixed;left:16px;right:16px;top:16px;max-width:420px;margin:auto;z-index:30;width:auto;height:auto;padding:14px 16px;text-align:left;white-space:pre-line;overflow:hidden;color:#1a1a1a;background:#ffce3a;border:2.5px solid #1a1a1a;border-radius:14px;box-shadow:4px 5px 0 #1a1a1a';
+    document.body.append(popup);
+  }
+  popup.textContent = LABEL[jenis] + '\n' + judul;
+  popup.onclick = () => { popup.hidden = true; bukaTab(tujuan); };
+  popup.hidden = false;
+  clearTimeout(waktuPopup);
+  waktuPopup = setTimeout(() => popup.hidden = true, 8000);
+  bunyi();
+
+  if (document.hidden && window.Notification?.permission === 'granted') {
+    try { new Notification(LABEL[jenis], { body: judul, tag: tabel + x.id }); } catch { /* sebagian browser HP tidak mendukung */ }
+  }
+}
+
+const mulaiSetelahChat = mulaiPostingan;
+mulaiPostingan = (...data) => { mulaiSetelahChat(...data); dengarPosting(); };
